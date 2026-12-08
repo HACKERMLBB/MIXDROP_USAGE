@@ -1,0 +1,12 @@
+services:
+    - type: web
+    name: mixdrop-usage
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+            - key: MIXDROP_EMAIL
+        sync: false
+            - key: MIXDROP_KEY
+        sync: false
