@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Mixdrop Storage</title>
+<style>
+*{box-sizing:border-box} body{background:#0b0b14;color:#fff;font-family:system-ui,sans-serif;margin:0;padding:20px;text-align:center}
+.logo{font-size:22px;font-weight:800} .logo span{color:#a855f7}
+.sub{color:#888;font-size:13px}
+.card{background:#1a1a28;padding:24px;border-radius:20px;max-width:480px;margin:18px auto;text-align:left}
+.big{font-size:52px;font-weight:900;background:linear-gradient(45deg,#a855f7,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+.center{text-align:center;color:#aaa;font-size:14px}
+.row{display:flex;justify-content:space-between;background:#26263a;padding:12px 14px;border-radius:12px;margin:8px 0;font-size:14px}
+.row a{color:#a855f7;text-decoration:none;font-weight:700}
+.badge{display:inline-block;background:#22c55e22;color:#22c55e;padding:4px 10px;border-radius:20px;font-size:12px}
+.refresh{background:#a855f7;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:700;width:100%;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="logo">📦 MY <span>MIXDROP</span></div>
+<div class="sub">Storage Usage • Unlimited Plan • Auto Updated</div>
+
+<div class="card">
+  <div class="center">Total Uploaded</div>
+  <div class="big" id="used">Loading...</div>
+  <div class="center"><span class="badge" id="files">-- Files</span> • Last: <span id="lastDate">--</span></div>
+</div>
+
+<div class="card">
+  <b>Recent Uploads</b>
+  <div id="recent">Loading...</div>
+  <br><button class="refresh" onclick="load(true)">🔄 Refresh</button>
+</div>
+
+<script>
+async function load(force){
+  if(force) document.getElementById("used").innerText = "Loading...";
+  try{
+    const r = await fetch("/api/usage");
+    const d = await r.json();
+    if(!d.success){ document.getElementById("used").innerText = "Error"; document.getElementById("recent").innerText = d.error; return; }
+    document.getElementById("used").innerText = d.display;
+    document.getElementById("files").innerText = d.totalFiles + " Files";
+    document.getElementById("lastDate").innerText = d.lastUploadDate;
+    document.getElementById("recent").innerHTML = d.recent.map(f=>`<div class="row"><div><div>${f.name}</div><small style="color:#888">${f.date} • ${f.views} views</small></div><div style="text-align:right"><b>${f.size}</b><br><a href="${f.link}" target="_blank">Open ↗</a></div></div>`).join("") || "No files";
+  }catch(e){ document.getElementById("used").innerText = "Error"; }
+}
+load();
+setInterval(load, 5*60*1000);
+</script>
+</body>
+                                                                                                            </html>
